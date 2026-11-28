@@ -97,9 +97,7 @@ class SimpleAddAbsenceTest(BaseTestCase):
                 .order_by("creation_date", "id")
                 .values_list("status", flat=True)
             )
-            self.assertEqual(
-                statuses, [StatusChoices.PLANNED, StatusChoices.CANCELLED]
-            )
+            self.assertEqual(statuses, [StatusChoices.PLANNED, StatusChoices.CANCELLED])
 
     def test_absence_does_not_duplicate_already_cancelled_status(self):
         player = Player.objects.get(user=self.user_1_per)
