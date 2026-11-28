@@ -1054,11 +1054,10 @@ def add_game(request):
             for psm in psm_list:
                 if psm.date_start <= game_date <= psm.date_end:
                     if psm.status == StatusChoices.RESTING:
-                        games_in_range = Game.objects.filter(
-                            when__gte=psm.date_start, when__lte=psm.date_end
-                        )
+                        # Only the newly created game - other games in the
+                        # absence range were already handled by add_absence.
                         game_helper.apply_status_to_games_in_range(
-                            psm.player, games_in_range, psm.status
+                            psm.player, [game], psm.status
                         )
                     else:
                         BookingHistoryForGame.objects.create(

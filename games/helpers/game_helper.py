@@ -146,6 +146,10 @@ def apply_status_to_games_in_range(player: Player, games_in_range, status: str) 
     Planned/Cancelled) or Standby (if they were Confirmed/Standby) instead
     of being force-marked Resting, so existing slot/substitute bookkeeping
     for that game isn't clobbered.
+
+    If the player's latest booking already has the resulting status, no new
+    entry is written - a fresh entry would bump its creation_date and
+    reshuffle cancelled/substitute and standby ordering.
     """
     for game in games_in_range:
         latest_booking = (
@@ -164,6 +168,9 @@ def apply_status_to_games_in_range(player: Player, games_in_range, status: str) 
                 new_status = status
         else:
             new_status = status
+
+        if latest_booking and latest_booking.status == new_status:
+            continue
 
         BookingHistoryForGame.objects.create(
             game=game, player=player, status=new_status
